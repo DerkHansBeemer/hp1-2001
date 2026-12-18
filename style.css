@@ -1,0 +1,166 @@
+:root {
+  --gold: #e6c36a;
+  --gold-dim: #96732f;
+  --bg: #120b07;
+  --panel: rgba(24, 15, 8, 0.94);
+  --parchment: #f2e2be;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+  background: var(--bg); color: var(--parchment); font-family: Georgia, "Times New Roman", serif;
+  user-select: none; -webkit-user-select: none;
+}
+#game-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; touch-action: none; }
+#touch-cam-zone { position: fixed; top: 0; right: 0; width: 55%; height: 100%; z-index: 5; touch-action: none; }
+
+/* ERROR TRAP BADGE & OVERLAY (z-index: 300+) */
+#err-badge {
+  position: fixed; top: 62px; right: 10px; z-index: 300; display: none;
+  background: #991b1b; color: #fff; border: 1px solid #fca5a5; border-radius: 8px;
+  padding: 5px 10px; font-family: monospace; font-size: 11px; font-weight: bold;
+  cursor: pointer; pointer-events: auto; box-shadow: 0 3px 10px rgba(0,0,0,0.85);
+}
+#err-modal {
+  position: fixed; inset: 0; z-index: 310; display: none;
+  background: rgba(0,0,0,0.84); align-items: center; justify-content: center; padding: 16px;
+}
+.err-box {
+  width: min(500px, 94vw); max-height: 75vh; overflow-y: auto;
+  background: #1f0d0d; border: 2px solid #f87171; border-radius: 12px; padding: 14px;
+  font-family: monospace; font-size: 12px; color: #fecaca;
+}
+
+/* COMPACT MOBILE-FIRST 2001 TOP HUD BAR (z-index: 20) */
+#hud-layer { position: fixed; inset: 0; z-index: 20; pointer-events: none; }
+#top-bar {
+  position: absolute; top: calc(8px + env(safe-area-inset-top, 0px)); left: 8px; right: 8px;
+  display: flex; flex-direction: column; gap: 5px; pointer-events: none;
+}
+.hud-row { display: flex; align-items: center; justify-content: space-between; gap: 4px; flex-wrap: wrap; pointer-events: none; }
+.pill-group { display: flex; align-items: center; gap: 4px; pointer-events: none; }
+.stat-pill {
+  background: rgba(24, 15, 8, 0.88); border: 1px solid var(--gold-dim);
+  border-radius: 8px; padding: 5px 7px; font-family: monospace; font-size: 10.5px;
+  color: #ffe799; font-weight: bold; box-shadow: 0 2px 8px rgba(0,0,0,0.72);
+}
+.btn-row { display: flex; gap: 4px; flex-wrap: wrap; pointer-events: none; }
+.hud-btn {
+  pointer-events: auto; touch-action: manipulation;
+  background: linear-gradient(180deg, rgba(67,43,22,0.92), rgba(30,18,8,0.94));
+  border: 1px solid var(--gold-dim); color: var(--gold);
+  border-radius: 8px; padding: 6px 8px; font-family: inherit; font-size: 11px;
+  font-weight: bold; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.72);
+}
+.hud-btn:active { transform: scale(0.95); }
+.hud-btn.on { background: linear-gradient(180deg, #065f46, #064e3b); border-color: #34d399; color: #ecfdf5; }
+.hud-btn.accent { background: linear-gradient(180deg, #6b3c14, #361c08); border-color: var(--gold); color: #fff4cc; }
+
+/* 3-FINGER ISOLATED iOS MULTI-TOUCH CONTROLS */
+#joy-base {
+  position: absolute; left: 16px; bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+  width: 120px; height: 120px; border-radius: 50%; background: rgba(18, 12, 7, 0.44);
+  border: 2px solid rgba(230, 195, 106, 0.48); pointer-events: auto; touch-action: none;
+}
+#joy-knob {
+  position: absolute; left: 50%; top: 50%; width: 48px; height: 48px;
+  margin: -24px 0 0 -24px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f5d882, #8b6220);
+  border: 2px solid #fff3cf; box-shadow: 0 3px 10px rgba(0,0,0,0.65); pointer-events: none;
+}
+#btn-jump {
+  position: absolute; right: 16px; bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+  width: 72px; height: 72px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #4a3118, #1d1209);
+  border: 2px solid var(--gold); color: var(--gold);
+  font-family: inherit; font-size: 12px; font-weight: bold;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.8); cursor: pointer;
+  pointer-events: auto; touch-action: none;
+}
+#btn-jump:active, #btn-jump.pressed { transform: scale(0.92); background: #5a3c1d; }
+
+#fly-btns {
+  position: absolute; right: 16px; bottom: calc(108px + env(safe-area-inset-bottom, 0px));
+  display: none; flex-direction: column; gap: 8px; pointer-events: auto;
+}
+.fly-btn {
+  padding: 8px 11px; border-radius: 9px; background: rgba(20, 36, 64, 0.92);
+  border: 1px solid #7dd3fc; color: #e0f2fe; font-size: 11px; font-weight: bold;
+  cursor: pointer; touch-action: none;
+}
+
+/* 2001 BITMAP TEXTURE STUDIO MODAL (z-index: 220) */
+#bitmap-modal {
+  position: fixed; inset: 0; z-index: 220; display: none;
+  background: rgba(8, 5, 3, 0.86); align-items: center; justify-content: center;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 12px calc(12px + env(safe-area-inset-bottom, 0px));
+}
+.studio-box {
+  width: min(640px, 96vw); max-height: 88vh; display: flex; flex-direction: column;
+  background: linear-gradient(180deg, #24170d, #140c07);
+  border: 2px solid var(--gold-dim); border-radius: 14px;
+  box-shadow: 0 14px 36px rgba(0,0,0,0.92); overflow: hidden;
+}
+.studio-head {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  padding: 12px 14px; border-bottom: 1px solid #4a331c; background: rgba(36, 22, 11, 0.95);
+}
+.studio-head h2 { margin: 0; font-size: 16px; color: var(--gold); }
+.studio-controls {
+  padding: 10px 14px; border-bottom: 1px solid #3c2916;
+  display: flex; flex-direction: column; gap: 8px; background: rgba(18, 11, 6, 0.72);
+  font-size: 12px;
+}
+.ctrl-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.studio-select {
+  background: #120b06; color: var(--parchment); border: 1px solid var(--gold-dim);
+  border-radius: 7px; padding: 5px 8px; font-family: inherit; font-size: 12px;
+}
+.studio-list {
+  padding: 10px 14px; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  display: flex; flex-direction: column; gap: 8px; flex: 1;
+}
+.studio-sec-head {
+  font-size: 12px; font-weight: bold; color: var(--gold); letter-spacing: 0.03em;
+  padding: 6px 2px 3px; border-bottom: 1px solid rgba(230, 195, 106, 0.28);
+  margin-top: 4px;
+}
+.studio-sec-head:first-child { margin-top: 0; }
+.slot-card {
+  display: flex; align-items: center; gap: 10px;
+  background: linear-gradient(180deg, #2e1e11, #1c120a);
+  border: 1px solid #6b4e23; border-radius: 10px; padding: 8px;
+}
+.slot-thumb {
+  width: 56px; height: 56px; border-radius: 7px; object-fit: cover; flex-shrink: 0;
+  border: 1px solid var(--gold-dim); background: #0e0805;
+}
+.slot-info { flex: 1; min-width: 0; }
+.slot-title { font-size: 13px; font-weight: bold; color: #ffe7a8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.slot-loc { font-size: 11px; color: #cbb690; margin-top: 2px; }
+.slot-btns { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 6px; }
+.mini-btn {
+  background: linear-gradient(180deg, #4b3118, #24160a); border: 1px solid var(--gold-dim);
+  color: var(--gold); border-radius: 7px; padding: 5px 8px; font-family: inherit;
+  font-size: 11px; font-weight: bold; cursor: pointer; touch-action: manipulation;
+}
+.mini-btn:active { transform: scale(0.95); }
+.mini-btn.danger { border-color: #991b1b; color: #fecaca; background: linear-gradient(180deg, #521818, #2b0c0c); }
+
+/* IMPORT PACK INLINE PANEL */
+#import-panel {
+  display: none; padding: 10px 14px; border-bottom: 1px solid #4a331c;
+  background: #140d07; flex-direction: column; gap: 8px;
+}
+#import-ta {
+  width: 100%; height: 84px; background: #0b0704; color: #fde68a;
+  border: 1px solid var(--gold-dim); border-radius: 8px; padding: 8px;
+  font-family: monospace; font-size: 11px; resize: none;
+}
+
+#toast {
+  position: fixed; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%);
+  z-index: 320; background: rgba(15, 23, 42, 0.95); border: 1px solid var(--gold);
+  color: #fef3c7; padding: 7px 14px; border-radius: 8px; font-size: 12px;
+  display: none; pointer-events: none; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis;
+}

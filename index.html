@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>HP1 (2001) — 3D-Werkplaats Stap 1I (Bitmap Studio Pro)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<canvas id="game-canvas"></canvas>
+<div id="touch-cam-zone"></div>
+<button id="err-badge" type="button">⚠ FOUT (0)</button>
+
+<!-- ERROR MODAL -->
+<div id="err-modal">
+  <div class="err-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <strong>Foutlogboek (Stap 1I)</strong>
+      <button class="mini-btn" id="btn-err-close" type="button">Sluiten</button>
+    </div>
+    <pre id="err-list" style="white-space:pre-wrap;margin:0"></pre>
+  </div>
+</div>
+
+<!-- IN-GAME HUD -->
+<div id="hud-layer">
+  <div id="top-bar">
+    <div class="hud-row">
+      <div class="pill-group">
+        <div class="stat-pill" id="perf-pill">60 FPS • DC: 0 • Stap 1I</div>
+        <div class="stat-pill" id="bean-pill">🍬 0/12</div>
+      </div>
+      <div class="btn-row">
+        <button class="hud-btn accent" id="btn-bitmaps" type="button">🎨 Bitmaps</button>
+        <button class="hud-btn" id="btn-audio" type="button">Geluid: Uit</button>
+        <button class="hud-btn" id="btn-fly" type="button">Vliegen</button>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="hud-btn" id="btn-v1" type="button">1: Schilderijen Oost</button>
+      <button class="hud-btn" id="btn-v2" type="button">2: Wapens West</button>
+      <button class="hud-btn" id="btn-v3" type="button">3: Grote Zaal</button>
+      <button class="hud-btn" id="btn-v4" type="button">4: Oosttunnel</button>
+    </div>
+  </div>
+  <div id="joy-base"><div id="joy-knob"></div></div>
+  <div id="fly-btns">
+    <button class="fly-btn hud-btn" id="btn-fly-up" type="button">▲ OMHOOG</button>
+    <button class="fly-btn hud-btn" id="btn-fly-dn" type="button">▼ OMLAAG</button>
+  </div>
+  <button class="hud-btn" id="btn-jump" type="button">SPRING</button>
+</div>
+
+<!-- 2001 BITMAP TEXTURE STUDIO MODAL -->
+<div id="bitmap-modal">
+  <div class="studio-box">
+    <div class="studio-head">
+      <h2>🎨 2001 Bitmap Texture Studio</h2>
+      <button class="mini-btn" id="btn-studio-close" type="button">Sluiten</button>
+    </div>
+    <div class="studio-controls">
+      <div class="ctrl-line">
+        <label for="bm-res"><strong>Resolutie (upload &amp; .jpg download):</strong></label>
+        <select id="bm-res" class="studio-select">
+          <option value="64">64×64 (Retro 2001)</option>
+          <option value="128" selected>128×128 (Aanbevolen)</option>
+          <option value="256">256×256 (Scherp / GitHub)</option>
+        </select>
+      </div>
+      <label class="ctrl-line" style="cursor:pointer">
+        <span>2001 Olieverf-filter (warme vernis + vignet)</span>
+        <input type="checkbox" id="bm-filter" checked>
+      </label>
+      <label class="ctrl-line" style="cursor:pointer">
+        <span>Auto-Seamless bij upload (muren &amp; vloeren)</span>
+        <input type="checkbox" id="bm-seamless" checked>
+      </label>
+      <div class="btn-row" style="pointer-events:auto">
+        <button class="mini-btn" id="btn-export-pack" type="button">📋 Exporteer Pack</button>
+        <button class="mini-btn" id="btn-import-toggle" type="button">📥 Importeer Pack</button>
+        <button class="mini-btn danger" id="btn-reset-all" type="button">↺ Reset Alles</button>
+      </div>
+    </div>
+    <div id="import-panel">
+      <div style="font-size:11px;color:#e6c36a">Plak een eerder geëxporteerde JSON Bitmap-Pack:</div>
+      <textarea id="import-ta" placeholder='{"p_edelman":"data:image/jpeg;base64,..."}'></textarea>
+      <div style="display:flex;gap:6px;justify-content:flex-end">
+        <button class="mini-btn" id="btn-import-cancel" type="button">Annuleren</button>
+        <button class="mini-btn" id="btn-import-apply" type="button">Toepassen</button>
+      </div>
+    </div>
+    <div class="studio-list" id="studio-list"></div>
+  </div>
+</div>
+
+<!-- HIDDEN FILE INPUT FOR iOS PHOTO LIBRARY / FILES -->
+<input type="file" id="bm-file-input" accept="image/*" style="display:none">
+<div id="toast"></div>
+
+<!-- BLOK 1: GLOBAL ERROR-TRAP -->
+<script src="js/error-trap.js"></script>
+
+<!-- THREE.JS r128 (CDNJS + UNPKG FALLBACK) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"
+        onerror="var s=document.createElement('script');s.src='https://unpkg.com/three@0.128.0/build/three.min.js';document.head.appendChild(s);"></script>
+
+<!-- BLOK 2: MODULAIRE 3D-WERKPLAATS STAP 1I (LAADVOLGORDE VASTHOUDEN) -->
+<script src="js/audio-2001.js"></script>
+<script src="js/assets-2001.js"></script>
+<script src="js/obj-loader-2001.js"></script>
+<script src="js/dim1-entreehal.js"></script>
+<script src="js/engine.js"></script>
+</body>
+</html>
